@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
@@ -7,8 +8,12 @@ import tensorflow as tf
 from tensorflow import keras
 from keras import layers
 
+
+# Get the absolute path to the base project directory
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 ### Siapkan Data
-df = pd.read_csv("dataset/processed_kelulusan.csv")
+df = pd.read_csv(os.path.join(BASE_DIR, "dataset", "processed_kelulusan.csv"))
 X = df.drop("Lulus", axis=1)
 y = df["Lulus"]
 
@@ -25,7 +30,7 @@ print(X_train.shape, X_val.shape, X_test.shape)
 ### 
 model = keras.Sequential([
     layers.Input(shape=(X_train.shape[1],)),
-    layers.Dense(32, activation="relu"),
+    layers.Dense(64, activation="relu"),
     layers.Dropout(0.3),
     layers.Dense(16, activation="relu"),
     layers.Dense(1, activation="sigmoid")  # klasifikasi biner
@@ -64,4 +69,4 @@ plt.plot(history.history["loss"], label="Train Loss")
 plt.plot(history.history["val_loss"], label="Val Loss")
 plt.xlabel("Epoch"); plt.ylabel("Loss"); plt.legend()
 plt.title("Learning Curve")
-plt.tight_layout(); plt.savefig("learning_curve.png", dpi=120)
+plt.tight_layout(); plt.savefig(os.path.join(BASE_DIR, "result", "learning_curve.png"), dpi=120)

@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
@@ -14,10 +15,12 @@ import matplotlib.pyplot as plt
 import joblib
 import pandas as pd, joblib
 
+# Get the absolute path to the base project directory
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 ###  Muat Data
-df = pd.read_csv("dataset/processed_kelulusan.csv")
+df = pd.read_csv(os.path.join(BASE_DIR, "dataset", "processed_kelulusan.csv"))
 X = df.drop("Lulus", axis=1)
 y = df["Lulus"]
 
@@ -91,11 +94,12 @@ if hasattr(final_model, "predict_proba"):
         pass
     fpr, tpr, _ = roc_curve(y_test, y_test_proba)
     plt.figure(); plt.plot(fpr, tpr); plt.xlabel("FPR"); plt.ylabel("TPR"); plt.title("ROC (test)")
-    plt.tight_layout(); plt.savefig("roc_test.png", dpi=120)
+    plt.tight_layout(); plt.savefig(os.path.join(BASE_DIR, "result", "roc_test.png"), dpi=120)
 
     prec, rec, _ = precision_recall_curve(y_test, y_test_proba)
     plt.figure(); plt.plot(rec, prec); plt.xlabel("Recall"); plt.ylabel("Precision"); plt.title("PR Curve (test)")
-    plt.tight_layout(); plt.savefig("pr_test.png", dpi=120)
+    
+    plt.tight_layout(); plt.savefig(os.path.join(BASE_DIR, "result", "pr_test.png"), dpi=120)
 
 ### Feature importance native (gini)
 try:
@@ -110,13 +114,14 @@ except Exception as e:
     print("Feature importance tidak tersedia:", e)
     
 ### Simpan Model
-joblib.dump(final_model, "model/rf_model.pkl")
+
+joblib.dump(final_model, os.path.join(BASE_DIR, "model", "rf_model.pkl"))
 print("Model disimpan sebagai rf_model.pkl")
 
 
 ### Cek Inference Lokal
 # Contoh sekali jalan (input fiktif), sesuaikan nama kolom:
-mdl = joblib.load("model/rf_model.pkl")
+mdl = joblib.load(os.path.join(BASE_DIR, "model", "rf_model.pkl"))
 sample = pd.DataFrame([{
   "IPK": 3.4,
   "Jumlah_Absensi": 4,

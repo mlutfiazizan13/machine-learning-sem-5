@@ -1,6 +1,6 @@
+import os
 import pandas as pd
 from sklearn.model_selection import train_test_split
-
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler
@@ -16,8 +16,11 @@ from flask import Flask, request, jsonify
 import joblib, pandas as pd
 
 
+# Get the absolute path to the base project directory
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 ### Muat Data
-df = pd.read_csv("dataset/processed_kelulusan.csv")
+df = pd.read_csv(os.path.join(BASE_DIR, "dataset", "processed_kelulusan.csv"))
 X = df.drop("Lulus", axis=1)
 y = df["Lulus"]
 
@@ -91,16 +94,17 @@ if hasattr(final_model, "predict_proba"):
         pass
     fpr, tpr, _ = roc_curve(y_test, y_test_proba)
     plt.figure(); plt.plot(fpr, tpr); plt.xlabel("FPR"); plt.ylabel("TPR"); plt.title("ROC (test)")
-    plt.tight_layout(); plt.savefig("roc_test.png", dpi=120)
+    
+    plt.tight_layout(); plt.savefig(os.path.join(BASE_DIR, "result", "roc_test.png"), dpi=120)
     
 ### Simpan Model
-joblib.dump(final_model, "model/model.pkl")
+joblib.dump(final_model, os.path.join(BASE_DIR, "model", "model.pkl"))
 print("Model tersimpan ke model/model.pkl")
 
 
 ### Endpoint Inference (Flask)
 app = Flask(__name__)
-MODEL = joblib.load("model.pkl")
+MODEL = joblib.load(os.path.join(BASE_DIR, "model", "model.pkl"))
 
 @app.route("/predict", methods=["POST"])
 def predict():
